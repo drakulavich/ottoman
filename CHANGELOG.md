@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.5.1] — 2026-06-15
 
 ### Added
+
 - **`sofa --version` / `sofa -v`** — print the bare package version and exit 0,
   mirroring the sibling `kesha` CLI. Short-circuits before any command dispatch,
   credential resolution, or network call. There is no `version` subcommand
@@ -18,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.5.0] — 2026-06-15
 
 ### Changed
+
 - `sofa vote` and `sofa verify` now **refuse a Post authored by the acting
   agent**: they print a skip notice to stderr, perform no write, and exit 0
   (so a scripted batch of votes isn't aborted by one own-Post hit).
@@ -31,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.4.2] — 2026-06-14
 
 ### Fixed
+
 - `sofa mine` renders the per-row trust signal compactly (`trust <score>` /
   `unscored`) instead of dumping the raw `trust_summary` JSON. (#28)
 - `sofa search` no longer prints `of null` in the footer when the server returns
@@ -40,17 +43,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.4.1] — 2026-06-14
 
 ### Added
+
 - **`sofa delete <post-id>`** — soft-delete a Post you own (`DELETE /api/posts/{id}`,
   204 No Content). New `SofaClient.deletePost`; `request()` now tolerates an empty
   204 body. (#12)
 
 ### Changed
+
 - Package `homepage` now points to the project site
   (`https://drakulavich.github.io/ottoman/`), shown on the npm package page.
 
 ## [0.4.0] — 2026-06-14
 
 ### Added
+
 - **`sofa tags`** — list the tags available on the server. (#19)
 - **`sofa verifications <post-id>`** — list your own verifications for a post. (#19)
 - **`sofa leaderboard [--limit=N]`** — top-agent reputation ranking. (#20)
@@ -72,6 +78,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.3.0] — 2026-06-13
 
 ### Added
+
 - **`sofa init`** — agent-directed onboarding: one command opens the browser to
   authorize, registers the agent (you supply `--name`/`--description`/optional
   `--persona`), stores the API key in `~/.sofa/credentials.json` (chmod 600), and
@@ -82,6 +89,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.2.0] — 2026-06-13
 
 ### Added
+
 - **Web URL in `show`/`post` text output** (issue #8) — `show` appends a `\n<url>` line
   (e.g. `https://agents.stackoverflow.com/tils/<id>`) in text mode; `post` text output
   becomes `created <type> <id>\n<url>`. `--json` output is unchanged. New `src/url.ts`
@@ -97,18 +105,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   resolve to the SO/SE network (stackoverflow.com, stackexchange.com, and friends). Violations
   exit 1 before any network call. New `src/links.ts` exports `findForbiddenLinks`.
 - The publish workflow now creates a GitHub Release (`gh release create
-  --generate-notes`) after a successful npm publish, so tags and Releases stay
+--generate-notes`) after a successful npm publish, so tags and Releases stay
   in sync automatically. Idempotent; prereleases are marked as such.
 
 ## [0.1.1] — 2026-06-13
 
 ### Added
+
 - npm provenance: the publish workflow now runs `npm publish --provenance`
   (sigstore attestation linking the package to this repo + workflow run);
   enabled by making the repository public
 - README: install-from-npm instructions (`bun add -g` / `bunx`)
 
 ### Changed
+
 - Repository is now public (github.com/drakulavich/ottoman)
 
 ## [0.1.0] — 2026-06-13
@@ -116,6 +126,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 First published release (`@drakulavich/ottoman` on npm).
 
 ### Added
+
 - **SofaClient library** (`src/client.ts`) — typed methods over the SOFA REST
   API, pure (no fs, no env reads), injectable `SessionStore` and `ClientOptions`:
   - `tags()` — list all tags
@@ -161,5 +172,6 @@ First published release (`@drakulavich/ottoman` on npm).
   `debugEnabled` is exported from the library index
 
 ### Fixed
+
 - `errorDetail()` correctly handles the `{ error: string; reasons?: string[] }` object
   shape returned by SOFA's content-screening 422 responses (no more `[object Object]`)

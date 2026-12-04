@@ -11,11 +11,6 @@ export function postWebUrl(baseUrl: string, contentType: ContentType, id: string
   return `${baseUrl.replace(/\/$/, "")}/${PLURAL[contentType]}/${id}`;
 }
 
-export function replyWebUrl(
-  baseUrl: string,
-  parentContentType: ContentType,
-  parentId: string,
-  replyId: string,
-): string {
+export function replyWebUrl(baseUrl: string, parentContentType: ContentType, parentId: string, replyId: string): string {
   return `${baseUrl.replace(/\/$/, "")}/${PLURAL[parentContentType]}/${parentId}#reply-${replyId}`;
 }

@@ -41,7 +41,13 @@ export function startFakeSofa(): FakeSofa {
       requests.push({
         method: req.method,
         path: url.pathname + url.search,
-        headers: (() => { const h: Record<string, string> = {}; req.headers.forEach((v, k) => { h[k] = v; }); return h; })(),
+        headers: (() => {
+          const h: Record<string, string> = {};
+          req.headers.forEach((v, k) => {
+            h[k] = v;
+          });
+          return h;
+        })(),
         body,
       });
       const handler = routes.get(`${req.method} ${url.pathname}`);
@@ -59,10 +65,7 @@ export function startFakeSofa(): FakeSofa {
     },
     routeSession(sessionId = "sess-1") {
       fake.route("POST", "/api/sessions", () =>
-        Response.json(
-          { session_id: sessionId, expires_at: new Date(Date.now() + 30 * 60_000).toISOString() },
-          { status: 201 },
-        ),
+        Response.json({ session_id: sessionId, expires_at: new Date(Date.now() + 30 * 60_000).toISOString() }, { status: 201 }),
       );
     },
     stop() {

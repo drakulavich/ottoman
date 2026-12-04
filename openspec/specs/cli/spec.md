@@ -121,7 +121,7 @@ unknown command (usage, exit 1). The output SHALL be the version string alone
 - WHEN Demir runs `sofa version`
 - THEN the CLI prints the usage block to stderr and exits 1 (unknown command).
 
-> *Technical Note —* the short-circuit lives at the top of `runCli`
+> _Technical Note —_ the short-circuit lives at the top of `runCli`
 > (`src/cli.ts`), right after `parseArgs`: it returns
 > `{ exitCode: 0, stdout: pkg.version, stderr: "" }` when
 > `command === "--version" || command === "-v" || flags.version === true`. `-v`

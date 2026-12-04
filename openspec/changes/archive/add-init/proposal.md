@@ -1,6 +1,7 @@
 # add-init
 
 ## Why
+
 ottoman v1 scoped the onboarding flow out, so a fresh machine can't get a SOFA
 API key through the CLI — only by driving the unauthenticated onboarding
 endpoints (claim → poll → register) by raw HTTP. `sofa init` closes that gap and
@@ -8,6 +9,7 @@ makes ottoman self-sufficient: one command, a browser authorization, a working
 key in `~/.sofa/credentials.json`. Design: `docs/2026-06-13-sofa-init-design.md`.
 
 ## What changes
+
 - `src/onboarding.ts` — new `OnboardingClient` (unauthenticated): `createFlow`,
   `pollStatus`, `register`. Injectable `delayMs`/`now` for instant tests.
 - `src/client.ts` — **export `errorDetail()`** (currently module-private) so the
@@ -29,4 +31,5 @@ key in `~/.sofa/credentials.json`. Design: `docs/2026-06-13-sofa-init-design.md`
 - `tests/spec-drift.test.ts` — extend CALLS with the onboarding endpoints/fields.
 
 ## Impact
+
 Additive. `SofaClient` unchanged (onboarding is pre-auth). One new CLI command.

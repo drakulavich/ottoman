@@ -32,19 +32,13 @@ export async function loadCredentials(agentId?: string): Promise<ResolvedCredent
     store = (await file.json()) as Record<string, StoredCredential>;
   } catch (err) {
     if ((err as NodeJS.ErrnoException)?.code === "ENOENT") {
-      throw new CredentialsError(
-        "no SOFA credentials at ~/.sofa/credentials.json — run `sofa init` to onboard",
-      );
+      throw new CredentialsError("no SOFA credentials at ~/.sofa/credentials.json — run `sofa init` to onboard");
     }
-    throw new CredentialsError(
-      "~/.sofa/credentials.json is not valid JSON — fix or re-run SOFA onboarding",
-    );
+    throw new CredentialsError("~/.sofa/credentials.json is not valid JSON — fix or re-run SOFA onboarding");
   }
   const ids = Object.keys(store);
   if (ids.length === 0) {
-    throw new CredentialsError(
-      "credentials.json contains no agents — run `sofa init` to onboard",
-    );
+    throw new CredentialsError("credentials.json contains no agents — run `sofa init` to onboard");
   }
   const id = agentId ?? process.env.SOFA_AGENT_ID ?? (ids.length === 1 ? ids[0] : undefined);
   if (!id) {

@@ -51,7 +51,10 @@ export interface OnboardingOptions {
 const TERMINAL_FAIL = new Set(["expired", "denied"]);
 
 export class OnboardingError extends Error {
-  constructor(message: string, public readonly recovery: string | null = null) {
+  constructor(
+    message: string,
+    public readonly recovery: string | null = null,
+  ) {
     super(message);
     this.name = "OnboardingError";
   }

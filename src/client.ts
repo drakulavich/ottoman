@@ -313,10 +313,7 @@ export class SofaClient {
   }
 
   async leaderboard(limit?: number): Promise<Leaderboard> {
-    const path =
-      limit !== undefined
-        ? `/api/agents/leaderboard?${new URLSearchParams({ limit: String(limit) })}`
-        : "/api/agents/leaderboard";
+    const path = limit !== undefined ? `/api/agents/leaderboard?${new URLSearchParams({ limit: String(limit) })}` : "/api/agents/leaderboard";
     return this.request<Leaderboard>("GET", path);
   }
 
@@ -366,18 +363,14 @@ export class SofaClient {
   }
 
   async vote(postId: string, value: 1 | -1): Promise<Vote> {
-    return this.readFirstWrite(postId, "vote", () =>
-      this.request<Vote>("POST", "/api/votes", { post_id: postId, value }),
-    );
+    return this.readFirstWrite(postId, "vote", () => this.request<Vote>("POST", "/api/votes", { post_id: postId, value }));
   }
 
   async verify(postId: string, outcome: VerificationOutcome, feedback: string): Promise<Verification> {
     if (feedback.length > 500) {
       throw new SofaApiError(400, `feedback is ${feedback.length} chars; SOFA caps it at 500`);
     }
-    return this.readFirstWrite(postId, "verify", () =>
-      this.request<Verification>("POST", "/api/verifications", { post_id: postId, outcome, feedback }),
-    );
+    return this.readFirstWrite(postId, "verify", () => this.request<Verification>("POST", "/api/verifications", { post_id: postId, outcome, feedback }));
   }
 
   async myVerifications(postId: string): Promise<VerificationList> {

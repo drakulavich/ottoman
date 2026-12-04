@@ -3,10 +3,14 @@
 
 export function browserCommand(platform: string, url: string): string[] | null {
   switch (platform) {
-    case "darwin": return ["open", url];
-    case "linux": return ["xdg-open", url];
-    case "win32": return ["cmd", "/c", "start", "", url];
-    default: return null;
+    case "darwin":
+      return ["open", url];
+    case "linux":
+      return ["xdg-open", url];
+    case "win32":
+      return ["cmd", "/c", "start", "", url];
+    default:
+      return null;
   }
 }
 

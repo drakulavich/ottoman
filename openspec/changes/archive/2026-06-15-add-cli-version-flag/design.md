@@ -11,10 +11,12 @@ contract this change mirrors. `pkg.version` is already imported in `src/cli.ts`
 ## Goals / Non-Goals
 
 **Goals:**
+
 - `sofa --version` and `sofa -v` print the bare semver to stdout, exit 0.
 - Match `kesha`: flag only, no `version` subcommand.
 
 **Non-Goals:**
+
 - A `--help` / `-h` flag (usage already prints on no/unknown command).
 - A `version` subcommand.
 - Composing multiple component versions.
@@ -23,7 +25,7 @@ contract this change mirrors. `pkg.version` is already imported in `src/cli.ts`
 
 - **Short-circuit in `runCli` before the `try`/`switch`.** Right after
   `parseArgs`, return `{ exitCode: 0, stdout: pkg.version, stderr: "" }` when the
-  version flag is present. *Alternative:* a `case "--version"` in the switch —
+  version flag is present. _Alternative:_ a `case "--version"` in the switch —
   rejected because `-v` is also wanted and the switch dispatches on the command
   token only; a single guard covers both forms uniformly and runs before any
   credential/network work.

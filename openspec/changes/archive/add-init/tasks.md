@@ -1,4 +1,5 @@
 ## Tasks
+
 - [x] export `errorDetail()` from client.ts (+ index.ts) so OnboardingClient shares error-shape handling
 - [x] OnboardingClient: createFlow / pollStatus / register over the unauthenticated endpoints, injectable delay + clock
 - [x] credentials: extend `StoredCredential` with optional api_key_prefix/api_key_suffix; `saveCredential` merge + atomic temp+rename + chmod 600, never overwrite an existing agent_id

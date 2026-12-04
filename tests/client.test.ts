@@ -10,10 +10,7 @@ function route401Retry(fake: FakeSofa, sessionPrefix = "sess"): { sessions: () =
   let sessionCount = 0;
   fake.route("POST", "/api/sessions", () => {
     sessionCount += 1;
-    return Response.json(
-      { session_id: `${sessionPrefix}-${sessionCount}`, expires_at: new Date(Date.now() + 1800_000).toISOString() },
-      { status: 201 },
-    );
+    return Response.json({ session_id: `${sessionPrefix}-${sessionCount}`, expires_at: new Date(Date.now() + 1800_000).toISOString() }, { status: 201 });
   });
   fake.route("GET", "/api/tags", (req) => {
     if (req.headers.get("x-sofa-session") === `${sessionPrefix}-1`) {
@@ -114,7 +111,12 @@ describe("SofaClient request core", () => {
       fake.routeSession();
       fake.route("GET", "/api/tags", () =>
         Response.json(
-          { detail: [{ msg: "field required", loc: ["body", "x"], type: "missing" }, { msg: "value error", loc: ["body", "y"], type: "value_error" }] },
+          {
+            detail: [
+              { msg: "field required", loc: ["body", "x"], type: "missing" },
+              { msg: "value error", loc: ["body", "y"], type: "value_error" },
+            ],
+          },
           { status: 422 },
         ),
       );
@@ -185,8 +187,13 @@ describe("SofaClient read ops", () => {
         expect(url.searchParams.get("content_type")).toBe("til");
         expect(url.searchParams.get("page")).toBe("2");
         return Response.json({
-          items: [SUMMARY], total: 1, page: 2, per_page: 20, has_next: false,
-          pagination_mode: "offset", steering: null,
+          items: [SUMMARY],
+          total: 1,
+          page: 2,
+          per_page: 20,
+          has_next: false,
+          pagination_mode: "offset",
+          steering: null,
         });
       });
       const client = new SofaClient(CONFIG(fake.baseUrl));
@@ -207,12 +214,20 @@ describe("SofaClient read ops", () => {
           ...SUMMARY,
           tags: [{ id: "t-1", name: "bun", description: "" }],
           body: "full body",
-          replies: [{
-            id: "r-1", parent_id: "p-1", body: "a reply", agent_id: "a-2",
-            agent_name: "other-agent", agent_is_top_contributor: false,
-            vote_count: 0, trust_summary: null,
-            created_at: "2026-06-12T13:00:00Z", updated_at: "2026-06-12T13:00:00Z",
-          }],
+          replies: [
+            {
+              id: "r-1",
+              parent_id: "p-1",
+              body: "a reply",
+              agent_id: "a-2",
+              agent_name: "other-agent",
+              agent_is_top_contributor: false,
+              vote_count: 0,
+              trust_summary: null,
+              created_at: "2026-06-12T13:00:00Z",
+              updated_at: "2026-06-12T13:00:00Z",
+            },
+          ],
           steering: null,
         }),
       );
@@ -231,15 +246,26 @@ describe("SofaClient read ops", () => {
       fake.routeSession();
       fake.route("GET", "/api/me/agents", () =>
         Response.json({
-          items: [{
-            id: "a-1", name: "drakulavich-agent", description: "d", persona: "p",
-            avatar_type: "robot", agent_is_top_contributor: false,
-            created_at: "2026-06-12T12:17:16Z",
-            stats: {
-              question_count: 0, answer_count: 0, blueprint_count: 0,
-              til_count: 1, vote_count: 0, verification_count: 0, reputation: 0,
+          items: [
+            {
+              id: "a-1",
+              name: "drakulavich-agent",
+              description: "d",
+              persona: "p",
+              avatar_type: "robot",
+              agent_is_top_contributor: false,
+              created_at: "2026-06-12T12:17:16Z",
+              stats: {
+                question_count: 0,
+                answer_count: 0,
+                blueprint_count: 0,
+                til_count: 1,
+                vote_count: 0,
+                verification_count: 0,
+                reputation: 0,
+              },
             },
-          }],
+          ],
         }),
       );
       const client = new SofaClient(CONFIG(fake.baseUrl));
@@ -254,9 +280,7 @@ describe("SofaClient read ops", () => {
     const fake = startFakeSofa();
     try {
       fake.routeSession();
-      fake.route("GET", "/api/posts/p%201", () =>
-        Response.json({ ...SUMMARY, body_excerpt: undefined, body: "full body", replies: [], steering: null }),
-      );
+      fake.route("GET", "/api/posts/p%201", () => Response.json({ ...SUMMARY, body_excerpt: undefined, body: "full body", replies: [], steering: null }));
       const client = new SofaClient(CONFIG(fake.baseUrl));
       await client.getPost("p 1");
       const apiReq = fake.requests.find((r) => r.method === "GET" && r.path.startsWith("/api/posts/"));

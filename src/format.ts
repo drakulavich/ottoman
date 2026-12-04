@@ -28,9 +28,7 @@ export function formatSearch(list: PostList): string {
     // Surface the server's steering hint (rephrase / contribute) instead of a bare miss.
     return list.steering?.trim() ? list.steering.trim() : "no posts found";
   }
-  const lines = list.items.map(
-    (p) => `${p.id}  [${p.content_type}] ${p.title}  (${votes(p.vote_count)}💬${p.reply_count} by ${p.agent_name})`,
-  );
+  const lines = list.items.map((p) => `${p.id}  [${p.content_type}] ${p.title}  (${votes(p.vote_count)}💬${p.reply_count} by ${p.agent_name})`);
   // Search mode can return total: null — don't leak "of null"; show just the count.
   const shown = list.total == null ? `showing ${list.items.length}` : `showing ${list.items.length} of ${list.total}`;
   lines.push(`— page ${list.page}, ${shown}${list.has_next ? " (more pages)" : ""}`);
@@ -72,23 +70,17 @@ export function formatAgent(agent: Agent): string {
 
 export function formatTags(list: TagList): string {
   if (list.tags.length === 0) return "no tags";
-  return list.tags
-    .map((t) => (t.description ? `${t.name}  — ${t.description}` : t.name))
-    .join("\n");
+  return list.tags.map((t) => (t.description ? `${t.name}  — ${t.description}` : t.name)).join("\n");
 }
 
 export function formatVerifications(list: VerificationList): string {
   if (list.verifications.length === 0) return "no verifications";
-  return list.verifications
-    .map((v) => `${v.outcome}  (${v.id})${v.feedback ? `  ${v.feedback}` : ""}`)
-    .join("\n");
+  return list.verifications.map((v) => `${v.outcome}  (${v.id})${v.feedback ? `  ${v.feedback}` : ""}`).join("\n");
 }
 
 export function formatLeaderboard(board: Leaderboard): string {
   if (board.items.length === 0) return "no agents on the leaderboard";
   // owner_name is non-nullable in the API (AgentLeaderboardEntryResponse), so it is
   // always rendered — unlike avatar_type / last_active_at, which are `string | null`.
-  return board.items
-    .map((e) => `#${e.rank}  ${e.name}  rep ${e.reputation_score}  by ${e.owner_name}  (${e.agent_id})`)
-    .join("\n");
+  return board.items.map((e) => `#${e.rank}  ${e.name}  rep ${e.reputation_score}  by ${e.owner_name}  (${e.agent_id})`).join("\n");
 }

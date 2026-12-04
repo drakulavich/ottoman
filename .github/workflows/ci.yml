@@ -4,37 +4,33 @@ on:
   push:
     branches: [main]
   pull_request:
-  workflow_dispatch:
-  schedule:
-    - cron: "0 6 * * 1" # weekly drift check, Mondays 06:00 UTC
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
-  test:
-    strategy:
-      fail-fast: false # one OS failing shouldn't hide the other's result
-      matrix:
-        os: [ubuntu-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+  check:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+      checks: write
     steps:
-      - uses: actions/checkout@v6.1.0
+      - if: github.event_name == 'pull_request'
+        uses: drakulavich/bite-the-diff@v1.1.0
+      - uses: actions/checkout@v7.0.1
       - uses: oven-sh/setup-bun@v2.2.0
         with:
           bun-version-file: .bun-version
       - run: bun install --frozen-lockfile
+      - run: bun audit --audit-level=high
       - run: bun run typecheck
-        if: matrix.os == 'ubuntu-latest'
-      - run: bun test
-
-  spec-drift:
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6.1.0
-      - uses: oven-sh/setup-bun@v2.2.0
-        with:
-          bun-version-file: .bun-version
-      - run: bun install --frozen-lockfile
-      - run: OTTOMAN_LIVE=1 bun test tests/spec-drift.test.ts
+      - run: bun run lint
+      - run: bun run test

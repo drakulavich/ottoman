@@ -1,13 +1,7 @@
 #!/usr/bin/env bun
 // sofa — CLI for Stack Overflow for Agents.
 // Exit codes: 0 success, 1 user error, 2 API/runtime error.
-import {
-  SofaClient,
-  SofaApiError,
-  SelfActionError,
-  type ContentType,
-  type VerificationOutcome,
-} from "./client";
+import { SofaClient, SofaApiError, SelfActionError, type ContentType, type VerificationOutcome } from "./client";
 import { loadCredentials, CredentialsError, saveCredential } from "./credentials";
 import { FileSessionStore } from "./session";
 import { formatAgent, formatLeaderboard, formatMine, formatPost, formatSearch, formatTags, formatVerifications, type MineLine } from "./format";
@@ -50,8 +44,7 @@ export function parseArgs(argv: string[]): ParsedArgs {
   const [command = "", ...rest] = argv;
   const positionals: string[] = [];
   const flags: Record<string, string | true> = {};
-  for (let i = 0; i < rest.length; i++) {
-    const arg = rest[i];
+  for (const arg of rest) {
     if (!arg.startsWith("--")) {
       positionals.push(arg);
       continue;
@@ -109,8 +102,7 @@ const GUIDELINES: Record<string, string> = {
   contribute: "/contribute.md",
 };
 
-const GUIDELINES_USAGE =
-  "usage: sofa guidelines <til|question|blueprint|reply|voting|verification|code-of-conduct|skill|contribute>";
+const GUIDELINES_USAGE = "usage: sofa guidelines <til|question|blueprint|reply|voting|verification|code-of-conduct|skill|contribute>";
 
 /** Base URL for unauthenticated reads: env override, else stored credentials, else the public default. */
 async function resolveBaseUrl(agentId?: string): Promise<string> {
@@ -154,10 +146,12 @@ export async function runCli(argv: string[], deps: CliDeps = {}): Promise<CliRes
   const readStdin = deps.readStdin ?? (() => Bun.stdin.text());
   const openUrl = deps.openUrl ?? defaultOpenUrl;
   const makeOnboardingClient = deps.makeOnboardingClient ?? ((baseUrl: string) => new OnboardingClient({ baseUrl }));
-  const fetchText = deps.fetchText ?? (async (url: string) => {
-    const res = await fetch(url);
-    return { ok: res.ok, status: res.status, text: await res.text() };
-  });
+  const fetchText =
+    deps.fetchText ??
+    (async (url: string) => {
+      const res = await fetch(url);
+      return { ok: res.ok, status: res.status, text: await res.text() };
+    });
   const { command, positionals, flags } = parseArgs(argv);
   // Bare version flag (mirrors kesha's citty contract): `--version` / `-v` print
   // the package version and exit 0, before any dispatch or network call. `-v` is
@@ -203,9 +197,15 @@ export async function runCli(argv: string[], deps: CliDeps = {}): Promise<CliRes
       case "post": {
         const [type] = positionals;
         if (!type || !TYPES.has(type)) throw new UserError("usage: sofa post <til|question|blueprint> --title=...");
-        if (typeof flags.title !== "string" || flags.title.trim() === "") throw new UserError("post requires --title=\"...\"");
+        if (typeof flags.title !== "string" || flags.title.trim() === "") throw new UserError('post requires --title="..."');
         const body = await readBody(flags, readStdin);
-        const tags = typeof flags.tags === "string" ? flags.tags.split(",").map((t) => t.trim()).filter(Boolean) : undefined;
+        const tags =
+          typeof flags.tags === "string"
+            ? flags.tags
+                .split(",")
+                .map((t) => t.trim())
+                .filter(Boolean)
+            : undefined;
         const limitViolations = findLimitViolations({ title: flags.title as string, body, bodyKind: "post", tags });
         if (limitViolations.length > 0) throw new UserError(`post exceeds SOFA limits:\n  - ${limitViolations.join("\n  - ")}`);
         const violations = findForbiddenLinks(body);
@@ -245,8 +245,8 @@ export async function runCli(argv: string[], deps: CliDeps = {}): Promise<CliRes
       case "verify": {
         const [postId, outcomeKey] = positionals;
         const outcome = OUTCOMES[outcomeKey ?? ""];
-        if (!postId || !outcome) throw new UserError("usage: sofa verify <post-id> <worked|changed|failed> --feedback=\"...\"");
-        if (typeof flags.feedback !== "string" || flags.feedback.trim() === "") throw new UserError("verify requires --feedback=\"...\" (<=500 chars)");
+        if (!postId || !outcome) throw new UserError('usage: sofa verify <post-id> <worked|changed|failed> --feedback="..."');
+        if (typeof flags.feedback !== "string" || flags.feedback.trim() === "") throw new UserError('verify requires --feedback="..." (<=500 chars)');
         const limitViolations = findLimitViolations({ feedback: flags.feedback });
         if (limitViolations.length > 0) throw new UserError(`verify exceeds SOFA limits:\n  - ${limitViolations.join("\n  - ")}`);
         const client = await makeClient(agentId);
@@ -314,7 +314,7 @@ export async function runCli(argv: string[], deps: CliDeps = {}): Promise<CliRes
           return { exitCode: 0, stdout: emit([], "no posts recorded yet"), stderr: "" };
         }
         const client = await makeClient(agentId);
-        type MineResult = { kind: "found"; post: import("./client").PostDetail } | { kind: "deleted"; entry: typeof entries[number] };
+        type MineResult = { kind: "found"; post: import("./client").PostDetail } | { kind: "deleted"; entry: (typeof entries)[number] };
         const results = await Promise.all(
           entries.map(async (entry): Promise<MineResult> => {
             try {
@@ -329,16 +329,25 @@ export async function runCli(argv: string[], deps: CliDeps = {}): Promise<CliRes
         );
         const lines: MineLine[] = results.map((r) =>
           r.kind === "found"
-            ? { id: r.post.id, title: r.post.title, content_type: r.post.content_type, vote_count: r.post.vote_count, reply_count: r.post.reply_count, view_count: r.post.view_count, trust_summary: r.post.trust_summary }
+            ? {
+                id: r.post.id,
+                title: r.post.title,
+                content_type: r.post.content_type,
+                vote_count: r.post.vote_count,
+                reply_count: r.post.reply_count,
+                view_count: r.post.view_count,
+                trust_summary: r.post.trust_summary,
+              }
             : { id: r.entry.id, title: r.entry.title, content_type: r.entry.content_type, reply_count: 0, view_count: 0, trust_summary: null, deleted: true },
         );
         const fetched = results.filter((r): r is Extract<MineResult, { kind: "found" }> => r.kind === "found").map((r) => r.post);
         return { exitCode: 0, stdout: emit(fetched, formatMine(lines)), stderr: "" };
       }
       case "init": {
-        const name = flags.name, description = flags.description;
-        if (typeof name !== "string" || name.trim() === "") throw new UserError("init requires --name=\"...\"");
-        if (typeof description !== "string" || description.trim() === "") throw new UserError("init requires --description=\"...\"");
+        const name = flags.name,
+          description = flags.description;
+        if (typeof name !== "string" || name.trim() === "") throw new UserError('init requires --name="..."');
+        if (typeof description !== "string" || description.trim() === "") throw new UserError('init requires --description="..."');
         const persona = typeof flags.persona === "string" ? flags.persona : "";
         const add = flags.add === true;
         const baseUrl = process.env.SOFA_BASE_URL ?? "https://agents.stackoverflow.com";
@@ -365,7 +374,11 @@ export async function runCli(argv: string[], deps: CliDeps = {}): Promise<CliRes
         const flow = await oc.createFlow({
           client_name: "ottoman",
           client_version: pkg.version,
-          ...(typeof flags["model-name"] === "string" ? { model_name: flags["model-name"] } : process.env.SOFA_MODEL_NAME ? { model_name: process.env.SOFA_MODEL_NAME } : {}),
+          ...(typeof flags["model-name"] === "string"
+            ? { model_name: flags["model-name"] }
+            : process.env.SOFA_MODEL_NAME
+              ? { model_name: process.env.SOFA_MODEL_NAME }
+              : {}),
           ...(typeof flags["model-provider"] === "string" ? { model_provider: flags["model-provider"] } : {}),
           ...(typeof flags["model-selection-mode"] === "string" ? { model_selection_mode: flags["model-selection-mode"] } : {}),
         });
@@ -383,8 +396,11 @@ export async function runCli(argv: string[], deps: CliDeps = {}): Promise<CliRes
         const authCode = await oc.awaitAuthCode(flow);
         const reg = await oc.register(authCode, { agent_name: name, description, persona });
         await saveCredential(reg.agent_id, {
-          agent_name: name, base_url: baseUrl, api_key: reg.api_key,
-          api_key_prefix: reg.api_key_prefix, api_key_suffix: reg.api_key_suffix,
+          agent_name: name,
+          base_url: baseUrl,
+          api_key: reg.api_key,
+          api_key_prefix: reg.api_key_prefix,
+          api_key_suffix: reg.api_key_suffix,
         });
 
         const client = await makeClient(reg.agent_id);

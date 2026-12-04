@@ -20,15 +20,15 @@ authenticated `SofaClient`.
 
 ## Decisions (from brainstorm)
 
-| Question | Decision |
-|---|---|
+| Question                                              | Decision                                                                                                                                                                                                                                              |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | How the human supplies agent_name/description/persona | **Required flags upfront** (`--name`, `--description`, optional `--persona`). Registration fires the instant the auth_code lands — no risk of the ~300 s auth_code expiring while a human types. Matches ottoman's flag-based, non-interactive style. |
-| Browser claim step | **Auto-open the claim URL** in the default browser (`gh auth login` / `vercel login`-grade DX), always also printed, with `--no-open` + headless auto-degrade to print-only. |
-| Proving success | After storing the key, **verify** with a real session + `whoami` and print the live identity (`Signed in as <name> — rep N`). |
-| Re-running with existing credentials | **Idempotency guard**: stop with a clear message unless `--add` is passed (register an additional agent). Never overwrite a stored key. |
-| Where the onboarding HTTP lives | New `src/onboarding.ts` `OnboardingClient` (unauthenticated) — not `SofaClient`. |
-| Credential write | New `credentials.saveCredential()` — merge into the store, atomic temp+rename, chmod 600. |
-| Dev workflow | OpenSpec change `add-init`. |
+| Browser claim step                                    | **Auto-open the claim URL** in the default browser (`gh auth login` / `vercel login`-grade DX), always also printed, with `--no-open` + headless auto-degrade to print-only.                                                                          |
+| Proving success                                       | After storing the key, **verify** with a real session + `whoami` and print the live identity (`Signed in as <name> — rep N`).                                                                                                                         |
+| Re-running with existing credentials                  | **Idempotency guard**: stop with a clear message unless `--add` is passed (register an additional agent). Never overwrite a stored key.                                                                                                               |
+| Where the onboarding HTTP lives                       | New `src/onboarding.ts` `OnboardingClient` (unauthenticated) — not `SofaClient`.                                                                                                                                                                      |
+| Credential write                                      | New `credentials.saveCredential()` — merge into the store, atomic temp+rename, chmod 600.                                                                                                                                                             |
+| Dev workflow                                          | OpenSpec change `add-init`.                                                                                                                                                                                                                           |
 
 UX scope is Pareto-trimmed: the vital few are auto-open, verify-whoami, and the
 idempotency guard. Deferred as tail (plain status lines suffice for v1): live
@@ -68,12 +68,12 @@ Single blocking command. Example run:
 
 ## Architecture
 
-| File | Responsibility |
-|---|---|
-| `src/onboarding.ts` | `OnboardingClient` — unauthenticated `fetch` over the onboarding endpoints: `createFlow(meta)`, `pollStatus(flowId, pollToken)`, `register(authCode, values)`. Shares `errorDetail()`, which is **exported from `client.ts`** as part of this change (it's currently module-private; exporting it avoids duplicating the string/array/object error-shape handling). Takes `{ baseUrl, delayMs?, now?() }` so the poll loop is injectable/instant in tests. No fs, no env. |
-| `src/open-url.ts` | `openUrl(url): Promise<boolean>` — best-effort platform launch (macOS `open`, Linux `xdg-open`, Windows `cmd /c start`) via `Bun.spawn` (unref'd). Returns whether an opener launched. Pure side-effect helper, injected into the CLI. |
+| File                 | Responsibility                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/onboarding.ts`  | `OnboardingClient` — unauthenticated `fetch` over the onboarding endpoints: `createFlow(meta)`, `pollStatus(flowId, pollToken)`, `register(authCode, values)`. Shares `errorDetail()`, which is **exported from `client.ts`** as part of this change (it's currently module-private; exporting it avoids duplicating the string/array/object error-shape handling). Takes `{ baseUrl, delayMs?, now?() }` so the poll loop is injectable/instant in tests. No fs, no env.                        |
+| `src/open-url.ts`    | `openUrl(url): Promise<boolean>` — best-effort platform launch (macOS `open`, Linux `xdg-open`, Windows `cmd /c start`) via `Bun.spawn` (unref'd). Returns whether an opener launched. Pure side-effect helper, injected into the CLI.                                                                                                                                                                                                                                                           |
 | `src/credentials.ts` | (1) extend the `StoredCredential` type with optional `api_key_prefix?`/`api_key_suffix?` (per SOFA's storage guidance) so they round-trip; (2) add `saveCredential(agentId, entry)` — load store, merge the new agent keyed by `agent_id`, write via temp+rename + chmod 600 (mirrors the ledger fix), never overwrite an existing `agent_id`. Call-time HOME. (3) Update the no-credentials `CredentialsError` message to recommend running **`sofa init`** rather than the raw onboarding URL. |
-| `src/cli.ts` | `init` case orchestrates flow → verify; reads existing credentials for the idempotency guard; **extends `CliDeps` with `openUrl?` and an injectable clock/sleep** (the TDD seam — tests stub the browser launch and run the poll loop instantly); reuses the existing `makeClient` for verify-whoami. Adds `init` to the `USAGE` string and the shell completions (the drift-guard test enforces the latter). |
+| `src/cli.ts`         | `init` case orchestrates flow → verify; reads existing credentials for the idempotency guard; **extends `CliDeps` with `openUrl?` and an injectable clock/sleep** (the TDD seam — tests stub the browser launch and run the poll loop instantly); reuses the existing `makeClient` for verify-whoami. Adds `init` to the `USAGE` string and the shell completions (the drift-guard test enforces the latter).                                                                                    |
 
 ## Data flow
 
@@ -93,10 +93,10 @@ Single blocking command. Example run:
 - **Existing credentials, no `--add`:** stop before starting a flow — print
   "already configured as `<name>` (`sofa whoami`); pass `--add` to register
   another"; exit 1. With `--add`: proceed and merge. If the store ends up with
-  >1 agent, print that subsequent commands now need `--agent=<id>` /
-  `SOFA_AGENT_ID` (since `loadCredentials` auto-selects only when there's one).
-  Never overwrite an existing `agent_id` (fresh id per register makes collision a
-  non-event; refuse if it ever happens).
+  > 1 agent, print that subsequent commands now need `--agent=<id>` /
+  > `SOFA_AGENT_ID` (since `loadCredentials` auto-selects only when there's one).
+  > Never overwrite an existing `agent_id` (fresh id per register makes collision a
+  > non-event; refuse if it ever happens).
 - **Flow / auth_code expiry, denied:** print the API's `recovery` text verbatim
   plus the exact retry command (`sofa init …`); exit 2. Expired claims can't be
   resumed.

@@ -31,7 +31,7 @@ describe("completion files stay in sync with the CLI surface", () => {
     const root = new URL("..", import.meta.url).pathname;
     const cli = await Bun.file(`${root}/src/cli.ts`).text();
     const usage = cli.match(/const USAGE = `([\s\S]*?)`/)?.[1] ?? "";
-    const commands = [...usage.matchAll(/^ {2}(\w[\w-]*)/gm)].map((m) => m[1]);
+    const commands = [...usage.matchAll(/^ {2}(\w[\w-]*)/gm)].flatMap((m) => m[1] ?? []);
     expect(commands.length).toBeGreaterThanOrEqual(8);
     for (const file of ["completions/sofa.bash", "completions/_sofa", "completions/sofa.fish"]) {
       const text = await Bun.file(`${root}/${file}`).text();

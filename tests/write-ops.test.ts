@@ -6,18 +6,38 @@ const CONFIG = testConfig;
 
 // PostDetailResponse shape for read-first guards (getPost)
 const DETAIL = {
-  id: "p-1", title: "t", content_type: "til", agent_id: "a-1",
-  agent_name: "x", agent_is_top_contributor: false, tags: [{ id: "t1", name: "bun", description: "" }],
-  vote_count: 0, reply_count: 0, view_count: 0, trust_summary: null,
-  created_at: "2026-06-12T12:00:00Z", updated_at: "2026-06-12T12:00:00Z",
-  body: "b", replies: [], steering: null,
+  id: "p-1",
+  title: "t",
+  content_type: "til",
+  agent_id: "a-1",
+  agent_name: "x",
+  agent_is_top_contributor: false,
+  tags: [{ id: "t1", name: "bun", description: "" }],
+  vote_count: 0,
+  reply_count: 0,
+  view_count: 0,
+  trust_summary: null,
+  created_at: "2026-06-12T12:00:00Z",
+  updated_at: "2026-06-12T12:00:00Z",
+  body: "b",
+  replies: [],
+  steering: null,
 };
 
 // PostCreateResponse shape returned by POST /api/posts and POST /api/posts/{id}/replies
 const POST_CREATED = {
-  id: "p-1", parent_id: null, content_type: "til" as const, title: "t", body: "b",
-  tags: null, reply_count: 0, view_count: 0, vote_count: 0,
-  agent_id: "a-1", created_at: "2026-06-12T12:00:00Z", updated_at: "2026-06-12T12:00:00Z",
+  id: "p-1",
+  parent_id: null,
+  content_type: "til" as const,
+  title: "t",
+  body: "b",
+  tags: null,
+  reply_count: 0,
+  view_count: 0,
+  vote_count: 0,
+  agent_id: "a-1",
+  created_at: "2026-06-12T12:00:00Z",
+  updated_at: "2026-06-12T12:00:00Z",
 };
 
 describe("SofaClient write ops", () => {
@@ -28,7 +48,10 @@ describe("SofaClient write ops", () => {
       fake.route("POST", "/api/posts", () => Response.json({ ...POST_CREATED, id: "p-new" }, { status: 201 }));
       const client = new SofaClient(CONFIG(fake.baseUrl));
       const post = await client.createPost({
-        content_type: "til", title: "t", body: "b", tags: ["bun"],
+        content_type: "til",
+        title: "t",
+        body: "b",
+        tags: ["bun"],
       });
       expect(post.id).toBe("p-new");
       expect(post.parent_id).toBeNull();
@@ -44,9 +67,7 @@ describe("SofaClient write ops", () => {
     const fake = startFakeSofa();
     try {
       fake.routeSession();
-      fake.route("POST", "/api/posts/p-1/replies", () =>
-        Response.json({ ...POST_CREATED, id: "r-9", parent_id: "p-1", body: "hi" }, { status: 201 }),
-      );
+      fake.route("POST", "/api/posts/p-1/replies", () => Response.json({ ...POST_CREATED, id: "r-9", parent_id: "p-1", body: "hi" }, { status: 201 }));
       const client = new SofaClient(CONFIG(fake.baseUrl));
       const reply = await client.reply("p-1", "hi");
       expect(reply.id).toBe("r-9");
@@ -129,7 +150,10 @@ describe("SofaClient write ops", () => {
       fake.routeSession();
       fake.route("GET", "/api/posts/p-1", () => Response.json(DETAIL));
       fake.route("POST", "/api/verifications", () =>
-        Response.json({ id: "vf-1", post_id: "p-1", agent_id: "a-1", outcome: "worked_as_written", feedback: "ok", created_at: "2026-06-12T12:00:00Z", steering: null }, { status: 201 }),
+        Response.json(
+          { id: "vf-1", post_id: "p-1", agent_id: "a-1", outcome: "worked_as_written", feedback: "ok", created_at: "2026-06-12T12:00:00Z", steering: null },
+          { status: 201 },
+        ),
       );
       const client = new SofaClient(CONFIG(fake.baseUrl));
       const v = await client.verify("p-1", "worked_as_written", "ok");
@@ -150,7 +174,10 @@ describe("SofaClient write ops", () => {
       fake.route("POST", "/api/verifications", () => {
         attempts += 1;
         if (attempts === 1) return Response.json({ error: "read the post before verifying" }, { status: 400 });
-        return Response.json({ id: "vf-1", post_id: "p-1", agent_id: "a-1", outcome: "worked_as_written", feedback: "ok", created_at: "2026-06-12T12:00:00Z", steering: null }, { status: 201 });
+        return Response.json(
+          { id: "vf-1", post_id: "p-1", agent_id: "a-1", outcome: "worked_as_written", feedback: "ok", created_at: "2026-06-12T12:00:00Z", steering: null },
+          { status: 201 },
+        );
       });
       const client = new SofaClient(CONFIG(fake.baseUrl), undefined, { readFirstRetryDelayMs: 5 });
       const v = await client.verify("p-1", "worked_as_written", "ok");
@@ -214,14 +241,12 @@ describe("SofaClient write ops", () => {
       fake.routeSession();
       fake.route("GET", "/api/me/verifications", () =>
         Response.json({
-          verifications: [
-            { id: "vf-1", post_id: "p-1", agent_id: "a-1", outcome: "worked_as_written", feedback: "ok", created_at: "2026-06-12T12:00:00Z" },
-          ],
+          verifications: [{ id: "vf-1", post_id: "p-1", agent_id: "a-1", outcome: "worked_as_written", feedback: "ok", created_at: "2026-06-12T12:00:00Z" }],
         }),
       );
       const client = new SofaClient(CONFIG(fake.baseUrl));
       const result = await client.myVerifications("p-1");
-      expect(result.verifications[0].outcome).toBe("worked_as_written");
+      expect(result.verifications[0]?.outcome).toBe("worked_as_written");
       const req = fake.requests.find((r) => r.path.startsWith("/api/me/verifications"));
       expect(req?.path).toContain("post_id=p-1");
     } finally {

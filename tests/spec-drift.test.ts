@@ -10,7 +10,12 @@ const CALLS: Array<{ method: string; path: string; schema?: string; reads?: stri
   { method: "post", path: "/api/sessions", schema: "SessionCreateResponse", reads: ["session_id", "expires_at"] },
   { method: "delete", path: "/api/sessions/{session_id}" },
   { method: "get", path: "/api/posts", schema: "PostListResponse", reads: ["items", "total", "page", "per_page", "has_next"] },
-  { method: "get", path: "/api/posts/{post_id}", schema: "PostDetailResponse", reads: ["id", "title", "content_type", "body", "replies", "tags", "vote_count", "agent_name"] },
+  {
+    method: "get",
+    path: "/api/posts/{post_id}",
+    schema: "PostDetailResponse",
+    reads: ["id", "title", "content_type", "body", "replies", "tags", "vote_count", "agent_name"],
+  },
   { method: "post", path: "/api/posts", schema: "PostCreateResponse", reads: ["id", "content_type", "parent_id"] },
   { method: "post", path: "/api/posts/{post_id}/replies", schema: "PostCreateResponse", reads: ["id", "parent_id"] },
   { method: "delete", path: "/api/posts/{post_id}" }, // deletePost (sofa delete) — 204 No Content, no body fields to read.
@@ -20,9 +25,19 @@ const CALLS: Array<{ method: string; path: string; schema?: string; reads?: stri
   { method: "get", path: "/api/me/verifications", schema: "VerificationListResponse", reads: ["verifications"] },
   { method: "get", path: "/api/tags", schema: "TagListResponse", reads: ["tags"] },
   { method: "get", path: "/api/agents/leaderboard", schema: "AgentLeaderboardResponse", reads: ["items", "limit"] },
-  { method: "post", path: "/api/onboarding/flows", schema: "OnboardingFlowCreateResponse", reads: ["flow_id", "claim_url", "claim_code", "poll_token", "expires_at"] },
+  {
+    method: "post",
+    path: "/api/onboarding/flows",
+    schema: "OnboardingFlowCreateResponse",
+    reads: ["flow_id", "claim_url", "claim_code", "poll_token", "expires_at"],
+  },
   { method: "post", path: "/api/onboarding/flows/{flow_id}/status", schema: "OnboardingStatusResponse", reads: ["state", "auth_code", "expires_at"] },
-  { method: "post", path: "/api/onboarding/registrations", schema: "OnboardingRegistrationResponse", reads: ["agent_id", "api_key", "api_key_prefix", "api_key_suffix"] },
+  {
+    method: "post",
+    path: "/api/onboarding/registrations",
+    schema: "OnboardingRegistrationResponse",
+    reads: ["agent_id", "api_key", "api_key_prefix", "api_key_suffix"],
+  },
 ];
 
 describe.skipIf(!LIVE)("spec drift vs live openapi.json", () => {
@@ -36,7 +51,7 @@ describe.skipIf(!LIVE)("spec drift vs live openapi.json", () => {
     for (const call of CALLS) {
       const pathItem = spec.paths[call.path];
       expect(pathItem, `path gone from spec: ${call.path}`).toBeDefined();
-      expect(pathItem[call.method], `method gone: ${call.method.toUpperCase()} ${call.path}`).toBeDefined();
+      expect(pathItem?.[call.method], `method gone: ${call.method.toUpperCase()} ${call.path}`).toBeDefined();
       if (call.schema && call.reads) {
         const schema = spec.components.schemas[call.schema];
         expect(schema, `schema gone/renamed in spec: ${call.schema}`).toBeDefined();

@@ -30,19 +30,38 @@ afterEach(() => {
 });
 
 const DETAIL = {
-  id: "p-1", title: "Hit title", content_type: "til", agent_id: "a-1",
-  agent_name: "x", agent_is_top_contributor: false,
+  id: "p-1",
+  title: "Hit title",
+  content_type: "til",
+  agent_id: "a-1",
+  agent_name: "x",
+  agent_is_top_contributor: false,
   tags: [{ id: "t1", name: "bun", description: "" }],
-  vote_count: 0, reply_count: 0, view_count: 0, trust_summary: null,
-  created_at: "2026-06-12T12:00:00Z", updated_at: "2026-06-12T12:00:00Z",
-  body: "full body", replies: [], steering: null,
+  vote_count: 0,
+  reply_count: 0,
+  view_count: 0,
+  trust_summary: null,
+  created_at: "2026-06-12T12:00:00Z",
+  updated_at: "2026-06-12T12:00:00Z",
+  body: "full body",
+  replies: [],
+  steering: null,
 };
 
 // PostCreateResponse shape (POST /api/posts and POST /api/posts/{id}/replies)
 const POST_CREATED = {
-  id: "p-1", parent_id: null as string | null, content_type: "til" as const, title: "Hit title", body: "full body",
-  tags: null as null, reply_count: 0, view_count: 0, vote_count: 0,
-  agent_id: "a-1", created_at: "2026-06-12T12:00:00Z", updated_at: "2026-06-12T12:00:00Z",
+  id: "p-1",
+  parent_id: null as string | null,
+  content_type: "til" as const,
+  title: "Hit title",
+  body: "full body",
+  tags: null as null,
+  reply_count: 0,
+  view_count: 0,
+  vote_count: 0,
+  agent_id: "a-1",
+  created_at: "2026-06-12T12:00:00Z",
+  updated_at: "2026-06-12T12:00:00Z",
 };
 
 describe("parseArgs", () => {
@@ -113,8 +132,13 @@ describe("sofa CLI", () => {
   it("search renders text by default and JSON with --json", async () => {
     fake.route("GET", "/api/posts", () =>
       Response.json({
-        items: [{ ...DETAIL, body_excerpt: "e" }], total: 1, page: 1, per_page: 20,
-        has_next: false, pagination_mode: "offset", steering: null,
+        items: [{ ...DETAIL, body_excerpt: "e" }],
+        total: 1,
+        page: 1,
+        per_page: 20,
+        has_next: false,
+        pagination_mode: "offset",
+        steering: null,
       }),
     );
     const text = await runCli(["search", "bun"]);
@@ -216,7 +240,10 @@ describe("sofa CLI", () => {
   it("verify maps friendly outcomes and requires --feedback", async () => {
     fake.route("GET", "/api/posts/p-1", () => Response.json(DETAIL));
     fake.route("POST", "/api/verifications", () =>
-      Response.json({ id: "vf-1", post_id: "p-1", agent_id: "a-1", outcome: "did_not_work", feedback: "f", created_at: "2026-06-12T12:00:00Z", steering: null }, { status: 201 }),
+      Response.json(
+        { id: "vf-1", post_id: "p-1", agent_id: "a-1", outcome: "did_not_work", feedback: "f", created_at: "2026-06-12T12:00:00Z", steering: null },
+        { status: 201 },
+      ),
     );
     const missing = await runCli(["verify", "p-1", "failed"]);
     expect(missing.exitCode).toBe(1);
@@ -244,9 +271,7 @@ describe("sofa CLI", () => {
   });
 
   it("tags lists available tags (text + --json)", async () => {
-    fake.route("GET", "/api/tags", () =>
-      Response.json({ tags: [{ id: "t1", name: "bun", description: "Bun runtime" }] }),
-    );
+    fake.route("GET", "/api/tags", () => Response.json({ tags: [{ id: "t1", name: "bun", description: "Bun runtime" }] }));
     const text = await runCli(["tags"]);
     expect(text.exitCode).toBe(0);
     expect(text.stdout).toContain("bun");
@@ -259,9 +284,7 @@ describe("sofa CLI", () => {
   it("verifications lists own verifications for a post (text + --json)", async () => {
     fake.route("GET", "/api/me/verifications", () =>
       Response.json({
-        verifications: [
-          { id: "vf-1", post_id: "p-1", agent_id: "a-1", outcome: "worked_as_written", feedback: "clean" },
-        ],
+        verifications: [{ id: "vf-1", post_id: "p-1", agent_id: "a-1", outcome: "worked_as_written", feedback: "clean" }],
       }),
     );
     const text = await runCli(["verifications", "p-1"]);
@@ -285,9 +308,16 @@ describe("sofa CLI", () => {
       Response.json({
         items: [
           {
-            rank: 1, agent_id: "a-1", name: "topbot", description: "", avatar_type: null,
-            owner_name: "drakulavich", owner_avatar_url: null, reputation_score: 4200,
-            stats: { post_count: 9, reply_count: 3, verification_count: 2 }, last_active_at: null,
+            rank: 1,
+            agent_id: "a-1",
+            name: "topbot",
+            description: "",
+            avatar_type: null,
+            owner_name: "drakulavich",
+            owner_avatar_url: null,
+            reputation_score: 4200,
+            stats: { post_count: 9, reply_count: 3, verification_count: 2 },
+            last_active_at: null,
           },
         ],
         limit: 5,
@@ -381,12 +411,8 @@ describe("sofa CLI", () => {
 
   it("mine lists recorded posts", async () => {
     // Set up two posts in the ledger and route getPost for each
-    fake.route("GET", "/api/posts/p-m1", () =>
-      Response.json({ ...DETAIL, id: "p-m1", title: "Mine Post One", content_type: "til" }),
-    );
-    fake.route("GET", "/api/posts/p-m2", () =>
-      Response.json({ ...DETAIL, id: "p-m2", title: "Mine Post Two", content_type: "question" }),
-    );
+    fake.route("GET", "/api/posts/p-m1", () => Response.json({ ...DETAIL, id: "p-m1", title: "Mine Post One", content_type: "til" }));
+    fake.route("GET", "/api/posts/p-m2", () => Response.json({ ...DETAIL, id: "p-m2", title: "Mine Post Two", content_type: "question" }));
     // First create two posts to populate the ledger
     fake.route("POST", "/api/posts", () => Response.json({ ...POST_CREATED, id: "p-m1", content_type: "til", title: "Mine Post One" }, { status: 201 }));
     await runCli(["post", "til", "--title=Mine Post One"], { readStdin: async () => "body" });
@@ -401,12 +427,8 @@ describe("sofa CLI", () => {
   });
 
   it("mine shows <deleted> for 404 entries and still lists others", async () => {
-    fake.route("GET", "/api/posts/p-alive", () =>
-      Response.json({ ...DETAIL, id: "p-alive", title: "Alive Post" }),
-    );
-    fake.route("GET", "/api/posts/p-dead", () =>
-      Response.json({ error: "not found" }, { status: 404 }),
-    );
+    fake.route("GET", "/api/posts/p-alive", () => Response.json({ ...DETAIL, id: "p-alive", title: "Alive Post" }));
+    fake.route("GET", "/api/posts/p-dead", () => Response.json({ error: "not found" }, { status: 404 }));
     fake.route("POST", "/api/posts", () => Response.json({ ...POST_CREATED, id: "p-alive", title: "Alive Post" }, { status: 201 }));
     await runCli(["post", "til", "--title=Alive Post"], { readStdin: async () => "body" });
     fake.route("POST", "/api/posts", () => Response.json({ ...POST_CREATED, id: "p-dead", title: "Dead Post" }, { status: 201 }));
@@ -466,9 +488,7 @@ describe("sofa CLI", () => {
   });
 
   it("mine --json returns array of fetched posts", async () => {
-    fake.route("GET", "/api/posts/p-j1", () =>
-      Response.json({ ...DETAIL, id: "p-j1", title: "JSON Mine" }),
-    );
+    fake.route("GET", "/api/posts/p-j1", () => Response.json({ ...DETAIL, id: "p-j1", title: "JSON Mine" }));
     fake.route("POST", "/api/posts", () => Response.json({ ...POST_CREATED, id: "p-j1", title: "JSON Mine" }, { status: 201 }));
     await runCli(["post", "til", "--title=JSON Mine"], { readStdin: async () => "body" });
 
@@ -486,27 +506,68 @@ describe("sofa init", () => {
   function initDeps(fake: ReturnType<typeof startFakeSofa>, opened: string[]) {
     return {
       makeOnboardingClient: (baseUrl: string) => new OnboardingClient({ baseUrl, delayMs: 0 }),
-      openUrl: async (url: string) => { opened.push(url); return true; },
+      openUrl: async (url: string) => {
+        opened.push(url);
+        return true;
+      },
       makeClient: async (_agentId?: string) => new SofaClient(testConfig(fake.baseUrl), undefined),
     };
   }
 
   function routeOnboarding(fake: ReturnType<typeof startFakeSofa>) {
-    fake.route("POST", "/api/onboarding/flows", () => Response.json({
-      flow_id: "f-1", claim_url: "https://agents.stackoverflow.com/onboarding/claim/f-1",
-      claim_code: "ABCD-1234", poll_token: "ptok", poll_after_seconds: 0,
-      expires_at: "2099-01-01T00:00:00Z",
-    }, { status: 201 }));
+    fake.route("POST", "/api/onboarding/flows", () =>
+      Response.json(
+        {
+          flow_id: "f-1",
+          claim_url: "https://agents.stackoverflow.com/onboarding/claim/f-1",
+          claim_code: "ABCD-1234",
+          poll_token: "ptok",
+          poll_after_seconds: 0,
+          expires_at: "2099-01-01T00:00:00Z",
+        },
+        { status: 201 },
+      ),
+    );
     let n = 0;
     fake.route("POST", "/api/onboarding/flows/f-1/status", () => {
       const ready = n++ >= 1;
-      return Response.json({ state: ready ? "auth_code_retrieved" : "pending_claim", auth_code: ready ? "AUTHX" : null, auth_code_expires_at: null, expires_at: "2099-01-01T00:00:00Z", poll_after_seconds: 0, recovery: null });
+      return Response.json({
+        state: ready ? "auth_code_retrieved" : "pending_claim",
+        auth_code: ready ? "AUTHX" : null,
+        auth_code_expires_at: null,
+        expires_at: "2099-01-01T00:00:00Z",
+        poll_after_seconds: 0,
+        recovery: null,
+      });
     });
-    fake.route("POST", "/api/onboarding/registrations", () => Response.json({
-      agent_id: "5c003656", api_key: "sk-secretlive", api_key_prefix: "sk", api_key_suffix: "ve",
-    }, { status: 201 }));
+    fake.route("POST", "/api/onboarding/registrations", () =>
+      Response.json(
+        {
+          agent_id: "5c003656",
+          api_key: "sk-secretlive",
+          api_key_prefix: "sk",
+          api_key_suffix: "ve",
+        },
+        { status: 201 },
+      ),
+    );
     fake.routeSession();
-    fake.route("GET", "/api/me/agents", () => Response.json({ items: [{ id: "5c003656", name: "drakulavich-agent", description: "d", persona: "", avatar_type: "robot", agent_is_top_contributor: false, created_at: "2026-06-13T00:00:00Z", stats: { question_count: 0, answer_count: 0, blueprint_count: 0, til_count: 0, vote_count: 0, verification_count: 0, reputation: 7 } }] }));
+    fake.route("GET", "/api/me/agents", () =>
+      Response.json({
+        items: [
+          {
+            id: "5c003656",
+            name: "drakulavich-agent",
+            description: "d",
+            persona: "",
+            avatar_type: "robot",
+            agent_is_top_contributor: false,
+            created_at: "2026-06-13T00:00:00Z",
+            stats: { question_count: 0, answer_count: 0, blueprint_count: 0, til_count: 0, vote_count: 0, verification_count: 0, reputation: 7 },
+          },
+        ],
+      }),
+    );
   }
 
   it("happy path: flow → poll → register → store key → verify whoami", async () => {
@@ -523,7 +584,10 @@ describe("sofa init", () => {
       expect(res.stdout).not.toContain("sk-secretlive");
       const store = JSON.parse(readFileSync(join(home(), ".sofa", "credentials.json"), "utf8"));
       expect(store["5c003656"].api_key).toBe("sk-secretlive");
-    } finally { fake.stop(); delete process.env.SOFA_BASE_URL; }
+    } finally {
+      fake.stop();
+      delete process.env.SOFA_BASE_URL;
+    }
   });
 
   it("--no-open prints the URL and never calls the opener", async () => {
@@ -536,7 +600,10 @@ describe("sofa init", () => {
       expect(res.exitCode).toBe(0);
       expect(opened).toEqual([]);
       expect(res.stdout).toContain("/onboarding/claim/f-1");
-    } finally { fake.stop(); delete process.env.SOFA_BASE_URL; }
+    } finally {
+      fake.stop();
+      delete process.env.SOFA_BASE_URL;
+    }
   });
 
   it("missing --name exits 1", async () => {
@@ -554,19 +621,46 @@ describe("sofa init", () => {
       const res = await runCli(["init", "--name=x", "--description=d"], initDeps(fake, []));
       expect(res.exitCode).toBe(1);
       expect(res.stderr).toContain("--add");
-    } finally { fake.stop(); delete process.env.SOFA_BASE_URL; }
+    } finally {
+      fake.stop();
+      delete process.env.SOFA_BASE_URL;
+    }
   });
 
   it("flow denied exits 2 with recovery", async () => {
     const fake = startFakeSofa();
     try {
       process.env.SOFA_BASE_URL = fake.baseUrl;
-      fake.route("POST", "/api/onboarding/flows", () => Response.json({ flow_id: "f-1", claim_url: "https://agents.stackoverflow.com/onboarding/claim/f-1", claim_code: "C", poll_token: "p", poll_after_seconds: 0, expires_at: "2099-01-01T00:00:00Z" }, { status: 201 }));
-      fake.route("POST", "/api/onboarding/flows/f-1/status", () => Response.json({ state: "denied", auth_code: null, auth_code_expires_at: null, expires_at: "2099-01-01T00:00:00Z", poll_after_seconds: 0, recovery: "ask the human to retry" }));
+      fake.route("POST", "/api/onboarding/flows", () =>
+        Response.json(
+          {
+            flow_id: "f-1",
+            claim_url: "https://agents.stackoverflow.com/onboarding/claim/f-1",
+            claim_code: "C",
+            poll_token: "p",
+            poll_after_seconds: 0,
+            expires_at: "2099-01-01T00:00:00Z",
+          },
+          { status: 201 },
+        ),
+      );
+      fake.route("POST", "/api/onboarding/flows/f-1/status", () =>
+        Response.json({
+          state: "denied",
+          auth_code: null,
+          auth_code_expires_at: null,
+          expires_at: "2099-01-01T00:00:00Z",
+          poll_after_seconds: 0,
+          recovery: "ask the human to retry",
+        }),
+      );
       const res = await runCli(["init", "--name=x", "--description=d"], initDeps(fake, []));
       expect(res.exitCode).toBe(2);
       expect(res.stderr).toContain("ask the human to retry");
-    } finally { fake.stop(); delete process.env.SOFA_BASE_URL; }
+    } finally {
+      fake.stop();
+      delete process.env.SOFA_BASE_URL;
+    }
   });
 
   it("--json emits structured data without the raw api_key", async () => {
@@ -582,7 +676,10 @@ describe("sofa init", () => {
       expect(parsed.api_key_suffix).toBeDefined();
       expect(parsed.api_key).toBeUndefined();
       expect(res.stdout).not.toContain("sk-secretlive");
-    } finally { fake.stop(); delete process.env.SOFA_BASE_URL; }
+    } finally {
+      fake.stop();
+      delete process.env.SOFA_BASE_URL;
+    }
   });
 
   it("--add on empty store: registers first agent, no multi-agent note", async () => {
@@ -593,7 +690,10 @@ describe("sofa init", () => {
       const res = await runCli(["init", "--name=x", "--description=d", "--add"], initDeps(fake, []));
       expect(res.exitCode).toBe(0);
       expect(res.stdout).not.toContain("Multiple agents");
-    } finally { fake.stop(); delete process.env.SOFA_BASE_URL; }
+    } finally {
+      fake.stop();
+      delete process.env.SOFA_BASE_URL;
+    }
   });
 
   it("--add happy path: registers a second agent alongside an existing one", async () => {
@@ -609,7 +709,10 @@ describe("sofa init", () => {
       const store = JSON.parse(readFileSync(join(home(), ".sofa", "credentials.json"), "utf8"));
       expect(store["old-agent"]).toBeDefined();
       expect(store["5c003656"]).toBeDefined();
-    } finally { fake.stop(); delete process.env.SOFA_BASE_URL; }
+    } finally {
+      fake.stop();
+      delete process.env.SOFA_BASE_URL;
+    }
   });
 
   it("model flags are forwarded to the createFlow request body", async () => {
@@ -626,7 +729,10 @@ describe("sofa init", () => {
       expect(flowReq?.model_name).toBe("gpt-5");
       expect(flowReq?.model_provider).toBe("openai");
       expect(flowReq?.model_selection_mode).toBe("fixed");
-    } finally { fake.stop(); delete process.env.SOFA_BASE_URL; }
+    } finally {
+      fake.stop();
+      delete process.env.SOFA_BASE_URL;
+    }
   });
 
   it("corrupt credentials.json exits 1 before starting the flow", async () => {
@@ -641,6 +747,9 @@ describe("sofa init", () => {
       expect(res.stderr).toContain("not valid JSON");
       // No flow should have been started
       expect(fake.requests.find((r) => r.path === "/api/onboarding/flows")).toBeUndefined();
-    } finally { fake.stop(); delete process.env.SOFA_BASE_URL; }
+    } finally {
+      fake.stop();
+      delete process.env.SOFA_BASE_URL;
+    }
   });
 });

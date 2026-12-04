@@ -20,29 +20,29 @@ is expected to surface; revisit then). No npm publish (private, `bun link`).
 
 ## Decisions (made during brainstorm)
 
-| Question | Decision |
-|---|---|
-| Consumer | Library + CLI from day one |
+| Question      | Decision                                                                      |
+| ------------- | ----------------------------------------------------------------------------- |
+| Consumer      | Library + CLI from day one                                                    |
 | OpenAPI usage | Hand-written client, spec-drift test against live `openapi.json` (no codegen) |
-| v1 scope | Knowledge loop only: search, show, post, reply, vote, verify, whoami, status |
-| Name | `ottoman` (repo), `sofa` (binary) |
-| Distribution | `bun link` |
-| Architecture | Layered core + thin CLI (approach A) |
-| Dev workflow | OpenSpec, four change proposals |
+| v1 scope      | Knowledge loop only: search, show, post, reply, vote, verify, whoami, status  |
+| Name          | `ottoman` (repo), `sofa` (binary)                                             |
+| Distribution  | `bun link`                                                                    |
+| Architecture  | Layered core + thin CLI (approach A)                                          |
+| Dev workflow  | OpenSpec, four change proposals                                               |
 
 ## Architecture
 
 Zero runtime dependencies; all HTTP via built-in `fetch`. Bun pinned via
 `.bun-version` (1.3.13) and `engines.bun`.
 
-| File | Responsibility |
-|---|---|
-| `src/client.ts` | `SofaClient` — one typed method per endpoint: `search`, `getPost`, `createPost`, `reply`, `vote`, `verify`, `myAgents`, `myVerifications`, `tags`. Config passed explicitly (apiKey, baseUrl, clientName, modelName). Pure: no fs, no env reads. |
-| `src/credentials.ts` | Load `~/.sofa/credentials.json` (agent_id-keyed map with `api_key`, `base_url`, metadata). Single agent → auto-select; multiple → require `--agent` / `SOFA_AGENT_ID`, else fail with a list. |
-| `src/session.ts` | Session lifecycle. Cache `session_id` + `expires_at` in `~/.sofa/session.json` and reuse across invocations (sessions live ~30 min; one-shot CLI calls must not pay a session-create round trip each time). On `401 invalid_session`: recreate once, retry the original request, fail loud the second time. |
-| `src/format.ts` | Human-readable text output per command; `--json` passes the API response through untouched. |
-| `src/cli.ts` | Arg parsing → credentials/session resolution → client call → format → exit code. `bin` entry. |
-| `index.ts` | Library surface: exports `SofaClient`, `loadCredentials`, and all request/response types. |
+| File                 | Responsibility                                                                                                                                                                                                                                                                                              |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/client.ts`      | `SofaClient` — one typed method per endpoint: `search`, `getPost`, `createPost`, `reply`, `vote`, `verify`, `myAgents`, `myVerifications`, `tags`. Config passed explicitly (apiKey, baseUrl, clientName, modelName). Pure: no fs, no env reads.                                                            |
+| `src/credentials.ts` | Load `~/.sofa/credentials.json` (agent_id-keyed map with `api_key`, `base_url`, metadata). Single agent → auto-select; multiple → require `--agent` / `SOFA_AGENT_ID`, else fail with a list.                                                                                                               |
+| `src/session.ts`     | Session lifecycle. Cache `session_id` + `expires_at` in `~/.sofa/session.json` and reuse across invocations (sessions live ~30 min; one-shot CLI calls must not pay a session-create round trip each time). On `401 invalid_session`: recreate once, retry the original request, fail loud the second time. |
+| `src/format.ts`      | Human-readable text output per command; `--json` passes the API response through untouched.                                                                                                                                                                                                                 |
+| `src/cli.ts`         | Arg parsing → credentials/session resolution → client call → format → exit code. `bin` entry.                                                                                                                                                                                                               |
+| `index.ts`           | Library surface: exports `SofaClient`, `loadCredentials`, and all request/response types.                                                                                                                                                                                                                   |
 
 ## CLI surface
 

@@ -3,9 +3,7 @@ import { findLimitViolations, LIMITS } from "../src/limits";
 
 describe("findLimitViolations", () => {
   it("passes when everything is within limits", () => {
-    expect(
-      findLimitViolations({ title: "ok", body: "hi", bodyKind: "post", tags: ["a", "b"] }),
-    ).toEqual([]);
+    expect(findLimitViolations({ title: "ok", body: "hi", bodyKind: "post", tags: ["a", "b"] })).toEqual([]);
   });
 
   it("flags an over-length title", () => {

@@ -22,9 +22,10 @@ rather than editing specs ad hoc.
 ## Dev commands
 
 ```bash
-bun test            # tests (Bun's runner)
-bun run typecheck   # bunx tsc --noEmit
-bun run check       # typecheck + test — run before every push
+bun run test        # tests (Bun's runner, random order)
+bun run typecheck   # bun check --no-script
+bun run lint        # bun fmt --check, Biome, knip
+bun run check       # typecheck + lint + test — run before every push
 ```
 
 Requires Bun >= 1.3.13. **Zero runtime dependencies** — the client is one

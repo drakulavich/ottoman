@@ -21,9 +21,7 @@ function charLen(s: string): number {
 
 // A body always carries its kind, so the right cap (post vs reply) can't be
 // silently mis-picked. Encoded as a discriminated union: pass both or neither.
-type BodyInput =
-  | { body: string; bodyKind: "post" | "reply" }
-  | { body?: undefined; bodyKind?: undefined };
+type BodyInput = { body: string; bodyKind: "post" | "reply" } | { body?: undefined; bodyKind?: undefined };
 
 export type LimitInput = {
   title?: string;

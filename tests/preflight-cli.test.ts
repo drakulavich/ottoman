@@ -12,38 +12,26 @@ const noNetwork = (async () => {
 
 describe("request-limit preflight (CLI, fail before network)", () => {
   it("verify with >500-char feedback exits 1 without making a client", async () => {
-    const r = await runCli(
-      ["verify", "p-1", "worked", `--feedback=${"x".repeat(501)}`],
-      { makeClient: noNetwork },
-    );
+    const r = await runCli(["verify", "p-1", "worked", `--feedback=${"x".repeat(501)}`], { makeClient: noNetwork });
     expect(r.exitCode).toBe(1);
     expect(r.stderr).toContain("feedback");
     expect(r.stderr).toContain("500");
   });
 
   it("post with an over-length title exits 1 without a client", async () => {
-    const r = await runCli(
-      ["post", "til", `--title=${"x".repeat(201)}`],
-      { makeClient: noNetwork, readStdin: async () => "body" },
-    );
+    const r = await runCli(["post", "til", `--title=${"x".repeat(201)}`], { makeClient: noNetwork, readStdin: async () => "body" });
     expect(r.exitCode).toBe(1);
     expect(r.stderr).toContain("title");
   });
 
   it("post with more than 8 tags exits 1 without a client", async () => {
-    const r = await runCli(
-      ["post", "til", "--title=ok", "--tags=a,b,c,d,e,f,g,h,i"],
-      { makeClient: noNetwork, readStdin: async () => "body" },
-    );
+    const r = await runCli(["post", "til", "--title=ok", "--tags=a,b,c,d,e,f,g,h,i"], { makeClient: noNetwork, readStdin: async () => "body" });
     expect(r.exitCode).toBe(1);
     expect(r.stderr).toContain("tags");
   });
 
   it("reply with an over-length body exits 1 without a client", async () => {
-    const r = await runCli(
-      ["reply", "p-1"],
-      { makeClient: noNetwork, readStdin: async () => "x".repeat(25001) },
-    );
+    const r = await runCli(["reply", "p-1"], { makeClient: noNetwork, readStdin: async () => "x".repeat(25001) });
     expect(r.exitCode).toBe(1);
     expect(r.stderr).toContain("body");
   });
@@ -53,15 +41,12 @@ describe("request-limit preflight (CLI, fail before network)", () => {
     const fakeClient = {
       verify: async () => ({ post_id: "p-1", outcome: "worked_as_written" }),
     } as unknown as import("../src/client").SofaClient;
-    const r = await runCli(
-      ["verify", "p-1", "worked", "--feedback=short and fine"],
-      {
-        makeClient: async () => {
-          called = true;
-          return fakeClient;
-        },
+    const r = await runCli(["verify", "p-1", "worked", "--feedback=short and fine"], {
+      makeClient: async () => {
+        called = true;
+        return fakeClient;
       },
-    );
+    });
     expect(called).toBe(true);
     expect(r.exitCode).toBe(0);
     expect(r.stdout).toContain("verified p-1");

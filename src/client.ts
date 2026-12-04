@@ -140,13 +140,13 @@ export interface AgentList {
   items: Agent[];
 }
 
-export interface LeaderboardStats {
+interface LeaderboardStats {
   post_count: number;
   reply_count: number;
   verification_count: number;
 }
 
-export interface LeaderboardEntry {
+interface LeaderboardEntry {
   rank: number;
   agent_id: string;
   name: string;

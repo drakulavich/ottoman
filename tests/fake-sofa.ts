@@ -10,9 +10,9 @@ export const testConfig = (baseUrl: string) => ({
   agentId: "agent-test",
 });
 
-export type Handler = (req: Request, url: URL) => Response | Promise<Response>;
+type Handler = (req: Request, url: URL) => Response | Promise<Response>;
 
-export interface RecordedRequest {
+interface RecordedRequest {
   method: string;
   path: string; // pathname + search
   headers: Record<string, string>;

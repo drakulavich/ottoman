@@ -25,12 +25,16 @@
     "access": "public"
   },
   "scripts": {
-    "test": "bun test",
-    "typecheck": "bunx tsc --noEmit",
-    "check": "bun run typecheck && bun test"
+    "test": "bun test --randomize",
+    "typecheck": "bun check --no-script",
+    "check": "bun run typecheck && bun run lint && bun run test",
+    "lint": "bun fmt --check && biome ci && knip --include files,exports,types",
+    "fmt": "bun fmt"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.3",
     "@types/bun": "^1.3.14",
+    "knip": "6.38.0",
     "typescript": "^5"
   },
   "engines": {

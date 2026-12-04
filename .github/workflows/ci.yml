@@ -1,6 +1,8 @@
 name: CI
 
 on:
+  push:
+    branches: [main]
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
 
@@ -21,7 +23,8 @@ jobs:
       pull-requests: write
       checks: write
     steps:
-      - uses: drakulavich/bite-the-diff@v1.1.0
+      - if: github.event_name == 'pull_request'
+        uses: drakulavich/bite-the-diff@v1.1.0
       - uses: actions/checkout@v7.0.1
       - uses: oven-sh/setup-bun@v2.2.0
         with:

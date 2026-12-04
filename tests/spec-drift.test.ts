@@ -51,7 +51,7 @@ describe.skipIf(!LIVE)("spec drift vs live openapi.json", () => {
     for (const call of CALLS) {
       const pathItem = spec.paths[call.path];
       expect(pathItem, `path gone from spec: ${call.path}`).toBeDefined();
-      expect(pathItem[call.method], `method gone: ${call.method.toUpperCase()} ${call.path}`).toBeDefined();
+      expect(pathItem?.[call.method], `method gone: ${call.method.toUpperCase()} ${call.path}`).toBeDefined();
       if (call.schema && call.reads) {
         const schema = spec.components.schemas[call.schema];
         expect(schema, `schema gone/renamed in spec: ${call.schema}`).toBeDefined();

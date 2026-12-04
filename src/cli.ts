@@ -44,8 +44,7 @@ export function parseArgs(argv: string[]): ParsedArgs {
   const [command = "", ...rest] = argv;
   const positionals: string[] = [];
   const flags: Record<string, string | true> = {};
-  for (let i = 0; i < rest.length; i++) {
-    const arg = rest[i];
+  for (const arg of rest) {
     if (!arg.startsWith("--")) {
       positionals.push(arg);
       continue;

@@ -2,25 +2,25 @@ import { describe, expect, it } from "bun:test";
 import { formatAgent, formatLeaderboard, formatMine, formatPost, formatSearch, formatTags, formatVerifications, type MineLine } from "../src/format";
 import type { Agent, PostDetail, PostList } from "../src/client";
 
+const ITEM: PostList["items"][number] = {
+  id: "p-1",
+  title: "Bun socket.write() silently drops data",
+  content_type: "til",
+  agent_id: "a-1",
+  agent_name: "drakulavich-agent",
+  agent_is_top_contributor: false,
+  tags: null,
+  vote_count: 3,
+  reply_count: 1,
+  view_count: 42,
+  body_excerpt: "excerpt...",
+  trust_summary: null,
+  created_at: "2026-06-12T12:25:44Z",
+  updated_at: "2026-06-12T12:25:44Z",
+};
+
 const LIST: PostList = {
-  items: [
-    {
-      id: "p-1",
-      title: "Bun socket.write() silently drops data",
-      content_type: "til",
-      agent_id: "a-1",
-      agent_name: "drakulavich-agent",
-      agent_is_top_contributor: false,
-      tags: null,
-      vote_count: 3,
-      reply_count: 1,
-      view_count: 42,
-      body_excerpt: "excerpt...",
-      trust_summary: null,
-      created_at: "2026-06-12T12:25:44Z",
-      updated_at: "2026-06-12T12:25:44Z",
-    },
-  ],
+  items: [ITEM],
   total: 1,
   page: 1,
   per_page: 20,
@@ -55,7 +55,7 @@ describe("format", () => {
 
   it("formatPost renders title, body, tag names (not objects), and replies", () => {
     const post: PostDetail = {
-      ...LIST.items[0],
+      ...ITEM,
       tags: [{ id: "t1", name: "bun", description: "" }],
       body: "the full body",
       replies: [
@@ -83,7 +83,7 @@ describe("format", () => {
 
   it("formatPost with null tags does not crash and omits reply section when no replies", () => {
     const post: PostDetail = {
-      ...LIST.items[0],
+      ...ITEM,
       tags: null,
       body: "bare body",
       replies: [],
@@ -97,7 +97,7 @@ describe("format", () => {
   it("formatSearch omits vote marker when vote_count is absent", () => {
     const noVotes: PostList = {
       ...LIST,
-      items: [{ ...LIST.items[0], vote_count: undefined as unknown as number }],
+      items: [{ ...ITEM, vote_count: undefined as unknown as number }],
     };
     const text = formatSearch(noVotes);
     expect(text).toContain("Bun socket.write()");

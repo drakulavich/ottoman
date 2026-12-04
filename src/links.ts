@@ -51,9 +51,7 @@ export function findForbiddenLinks(text: string): string[] {
   URL_PATTERN.lastIndex = 0;
 
   while ((match = URL_PATTERN.exec(text)) !== null) {
-    const full = match[0];
-    const scheme = match[1];
-    const rest = match[2];
+    const [full, scheme = "", rest = ""] = match;
 
     if (DANGEROUS_SCHEMES.test(`${scheme}:`)) {
       // Use scheme: (not scheme://) — data: and javascript: have no // prefix

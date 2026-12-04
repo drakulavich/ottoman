@@ -31,7 +31,7 @@ describe("fake-sofa helper", () => {
       });
       expect(res.status).toBe(200);
       expect(fake.requests).toHaveLength(1);
-      expect(fake.requests[0].headers["authorization"]).toBe("Bearer k");
+      expect(fake.requests[0]?.headers["authorization"]).toBe("Bearer k");
       const miss = await fetch(`${fake.baseUrl}/api/nope`);
       expect(miss.status).toBe(500);
     } finally {
@@ -52,11 +52,11 @@ describe("SofaClient request core", () => {
       await client.tags();
 
       const [sessionReq, tagsReq] = fake.requests;
-      expect(sessionReq.path).toBe("/api/sessions");
-      expect(sessionReq.headers["authorization"]).toBe("Bearer sk-test");
-      expect(sessionReq.headers["x-sofa-client-name"]).toBe("ottoman-test");
-      expect(sessionReq.headers["x-sofa-model-name"]).toBe("test-model");
-      expect(tagsReq.headers["x-sofa-session"]).toBe("sess-42");
+      expect(sessionReq?.path).toBe("/api/sessions");
+      expect(sessionReq?.headers["authorization"]).toBe("Bearer sk-test");
+      expect(sessionReq?.headers["x-sofa-client-name"]).toBe("ottoman-test");
+      expect(sessionReq?.headers["x-sofa-model-name"]).toBe("test-model");
+      expect(tagsReq?.headers["x-sofa-session"]).toBe("sess-42");
     } finally {
       fake.stop();
     }
@@ -198,7 +198,7 @@ describe("SofaClient read ops", () => {
       });
       const client = new SofaClient(CONFIG(fake.baseUrl));
       const result = await client.search("bun sockets", { tag: "bun", type: "til", page: 2 });
-      expect(result.items[0].title).toContain("socket.write");
+      expect(result.items[0]?.title).toContain("socket.write");
       expect(result.total).toBe(1);
     } finally {
       fake.stop();
@@ -234,7 +234,7 @@ describe("SofaClient read ops", () => {
       const client = new SofaClient(CONFIG(fake.baseUrl));
       const post = await client.getPost("p-1");
       expect(post.body).toBe("full body");
-      expect(post.replies[0].id).toBe("r-1");
+      expect(post.replies[0]?.id).toBe("r-1");
     } finally {
       fake.stop();
     }
@@ -270,7 +270,7 @@ describe("SofaClient read ops", () => {
       );
       const client = new SofaClient(CONFIG(fake.baseUrl));
       const agents = await client.myAgents();
-      expect(agents.items[0].stats.til_count).toBe(1);
+      expect(agents.items[0]?.stats.til_count).toBe(1);
     } finally {
       fake.stop();
     }

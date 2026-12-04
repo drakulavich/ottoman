@@ -246,7 +246,7 @@ describe("SofaClient write ops", () => {
       );
       const client = new SofaClient(CONFIG(fake.baseUrl));
       const result = await client.myVerifications("p-1");
-      expect(result.verifications[0].outcome).toBe("worked_as_written");
+      expect(result.verifications[0]?.outcome).toBe("worked_as_written");
       const req = fake.requests.find((r) => r.path.startsWith("/api/me/verifications"));
       expect(req?.path).toContain("post_id=p-1");
     } finally {

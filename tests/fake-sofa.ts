@@ -69,7 +69,7 @@ export function startFakeSofa(): FakeSofa {
       );
     },
     stop() {
-      server.stop(true);
+      void server.stop(true);
     },
   };
   return fake;

@@ -28,7 +28,7 @@
     "test": "bun test --randomize --parallel",
     "typecheck": "bun check --no-script",
     "check": "bun run typecheck && bun run lint && bun run test",
-    "lint": "bun fmt --check && bun lint --no-script && knip --include files,exports,types",
+    "lint": "bun fmt --check && bun lint --no-script && knip --include files,exports,types,dependencies",
     "fmt": "bun fmt"
   },
   "devDependencies": {

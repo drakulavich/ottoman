@@ -206,7 +206,7 @@ export async function runCli(argv: string[], deps: CliDeps = {}): Promise<CliRes
                 .map((t) => t.trim())
                 .filter(Boolean)
             : undefined;
-        const limitViolations = findLimitViolations({ title: flags.title as string, body, bodyKind: "post", tags });
+        const limitViolations = findLimitViolations({ title: flags.title, body, bodyKind: "post", tags });
         if (limitViolations.length > 0) throw new UserError(`post exceeds SOFA limits:\n  - ${limitViolations.join("\n  - ")}`);
         const violations = findForbiddenLinks(body);
         if (violations.length > 0) throw new UserError(`post body has links SOFA will reject:\n  - ${violations.join("\n  - ")}`);

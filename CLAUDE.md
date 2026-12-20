@@ -24,7 +24,7 @@ rather than editing specs ad hoc.
 ```bash
 bun run test        # tests (Bun's runner, random order)
 bun run typecheck   # bun check --no-script
-bun run lint        # bun fmt --check, Biome, knip
+bun run lint        # bun fmt --check, bun lint, knip
 bun run check       # typecheck + lint + test — run before every push
 ```
 

@@ -55,7 +55,7 @@ const POST_CREATED = {
   content_type: "til" as const,
   title: "Hit title",
   body: "full body",
-  tags: null as null,
+  tags: null,
   reply_count: 0,
   view_count: 0,
   vote_count: 0,

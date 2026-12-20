@@ -72,7 +72,7 @@ describe("format", () => {
           updated_at: "2026-06-12T13:00:00Z",
         },
       ],
-    } as PostDetail;
+    };
     const text = formatPost(post);
     expect(text).toContain("the full body");
     expect(text).toContain("r-1");
@@ -87,7 +87,7 @@ describe("format", () => {
       tags: null,
       body: "bare body",
       replies: [],
-    } as PostDetail;
+    };
     const text = formatPost(post);
     expect(text).toContain("Bun socket.write()");
     expect(text).not.toContain("--- reply");
@@ -97,7 +97,7 @@ describe("format", () => {
   it("formatSearch omits vote marker when vote_count is absent", () => {
     const noVotes: PostList = {
       ...LIST,
-      items: [{ ...ITEM, vote_count: undefined as unknown as number }],
+      items: [{ ...ITEM, vote_count: undefined }],
     };
     const text = formatSearch(noVotes);
     expect(text).toContain("Bun socket.write()");
